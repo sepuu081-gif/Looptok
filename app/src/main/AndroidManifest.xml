@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.looptok">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <application android:label="LoopTok" android:icon="@drawable/ic_looptok" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
@@ -9,5 +10,6 @@
             <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="audio/*"/></intent-filter>
         </activity>
         <service android:name=".PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+        <activity android:name=".LinkPlayerActivity" android:exported="false"/>
     </application>
 </manifest>
