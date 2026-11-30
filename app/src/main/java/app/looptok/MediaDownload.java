@@ -26,6 +26,7 @@ final class MediaDownload {
         throw new IOException("This post does not expose an authorized download. Save the video in TikTok if available, then import it.");
     }
     static JSONObject findItem(Object value,String id,int depth){if(depth>22)return null;if(value instanceof JSONObject){JSONObject j=(JSONObject)value;if(id.equals(j.optString("id"))&&j.optJSONObject("video")!=null)return j;java.util.Iterator<String> keys=j.keys();while(keys.hasNext()){JSONObject found=findItem(j.opt(keys.next()),id,depth+1);if(found!=null)return found;}}else if(value instanceof JSONArray){JSONArray array=(JSONArray)value;for(int i=0;i<array.length();i++){JSONObject found=findItem(array.opt(i),id,depth+1);if(found!=null)return found;}}return null;}
+    static String retryDownload(String address,File target)throws Exception{for(int i=0;;i++){try{return download(address,target);}catch(java.net.SocketTimeoutException|java.net.ConnectException e){if(i>=1)throw e;Thread.sleep(750);}}}
     static String download(String address,File target)throws Exception{
         URL url=new URL(address);
         for(int i=0;i<6;i++){

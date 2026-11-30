@@ -12,6 +12,11 @@ public class PlayerService extends Service {
     static MediaPlayer player;
     static String path = "", title = "Nothing playing";
     static boolean loop = true;
+    static android.media.audiofx.Equalizer eq;
+    static boolean eqEnabled=false;
+    static final short[] levels=new short[32];
+    static void applyEq(){if(eq==null)return;try{for(short i=0;i<eq.getNumberOfBands()&&i<levels.length;i++)eq.setBandLevel(i,levels[i]);eq.setEnabled(eqEnabled);}catch(Exception ignored){}}
+    static void releaseEq(){if(eq!=null){eq.release();eq=null;}}
     private MediaSession session;
     public void onCreate(){
         super.onCreate();
@@ -25,9 +30,9 @@ public class PlayerService extends Service {
         try {
             String action=i.getAction();
             if("play".equals(action)){
-                if(player!=null)player.release();
+                releaseEq();if(player!=null)player.release();
                 path=i.getStringExtra("path");title=i.getStringExtra("title");
-                player=new MediaPlayer();player.setDataSource(path);player.prepare();player.setLooping(loop);player.setOnCompletionListener(p->update());player.start();
+                player=new MediaPlayer();player.setDataSource(path);player.prepare();player.setLooping(loop);try{eq=new android.media.audiofx.Equalizer(0,player.getAudioSessionId());applyEq();}catch(Exception ignored){}player.setOnCompletionListener(p->update());player.start();
             } else if("toggle".equals(action)&&player!=null){if(player.isPlaying())player.pause();else player.start();}
             else if("loop".equals(action)){loop=!loop;if(player!=null)player.setLooping(loop);}
             else if("stop".equals(action)){stopSelf();return START_NOT_STICKY;}
@@ -44,5 +49,5 @@ public class PlayerService extends Service {
         startForeground(1,n);
     }
     public IBinder onBind(Intent i){return null;}
-    public void onDestroy(){if(player!=null){player.release();player=null;}path="";title="Nothing playing";if(session!=null)session.release();stopForeground(true);super.onDestroy();}
+    public void onDestroy(){releaseEq();if(player!=null){player.release();player=null;}path="";title="Nothing playing";if(session!=null)session.release();stopForeground(true);super.onDestroy();}
 }
